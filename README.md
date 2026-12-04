@@ -153,10 +153,9 @@ scp -P 2222 crabbox@<lease>:/etc/rancher/k3s/k3s.yaml ~/.kube/config
 - `charly.yml` — the `pod-crabbox-k3s` image (pinned base image + systemd entrypoint).
 - `candy/k3s-lease/` — the k3s binary, its configuration, the `k3s0` link, the
   unit, the readiness hook, and the `check:` steps that prove the row.
-- `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
+- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 - `.github/workflows/image.yml` — builds on `pull_request` and publishes at the
   merge tag, so the image tag equals the git tag.
-- `CHANGELOG/` — per-CalVer history.
 
 ## Related
 
