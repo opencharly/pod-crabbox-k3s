@@ -18,7 +18,7 @@ Canonical files:
   `tag-on-merge` **completion** (`workflow_run`), never on `push: tags`
   (`opencharly/.github#277`: tag-on-merge mints tags through the REST API, which
   emits no push event).
-- `.github/workflows/tag-on-merge.yml` — the org's CalVer tag + `CHANGELOG/`
+- `.github/workflows/tag-on-merge.yml` — the org's CalVer tag
   dispatcher, installed by the org bootstrap.
 - `README.md` — user overview only; never agent guidance.
 
@@ -88,7 +88,7 @@ Canonical files:
 - PR-only. Every change lands through a pull request; the org-required
   `charly/pr-validator` validates the diff and body and arms native auto-merge on
   PASS. Direct pushes to `main` are blocked.
-- History lives in `CHANGELOG/` (written by `tag-on-merge` at merge time); the PR
-  body IS the changelog.
+- History is `git log`: one squash commit per PR, whose message is the PR title and
+  body, at its CalVer tag.
 - The authoritative rulebook is the umbrella `AGENTS.md` in
   `opencharly/opencharly`. Do not restate its rules here.
