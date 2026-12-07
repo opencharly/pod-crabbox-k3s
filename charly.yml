@@ -151,11 +151,6 @@ check-pod-crabbox-k3s-cluster:
                 - /dev/kmsg
         description: >-
             R10 witness for the pod-crabbox-k3s control-plane lease image: a disposable container built from the image boots systemd as PID 1, and the bed drives the cluster in three steps — ABSENCE (k3s is not serving: the unit is inactive, no process survives the reset, no kubeconfig exists, nothing listens on 6443, the image's own readiness hook cannot pass, and the lease refuses the freshly generated key), PERFORM (the lease unit consumes authorized_keys, lease.env and bootstrap.sh; the inner containerd the k3s config names is started; the image's own k3s-dummy.service creates the stable node address and k3s.service starts the control plane; the readiness hook is polled to exit 0 as the consumer does), and PRESENCE (the node is Ready, its runtime is the inner containerd, and a workload schedules onto this node, receives a cluster-CIDR address, execs through apiserver -> kubelet, and appears as a sandbox in the inner containerd; the lease still holds over SSH as `crabbox` on 2222 with passwordless sudo and the readiness hook's reported duration). A k3s that starts but never becomes workload-usable fails the presence step, which is the whole point: a Ready node is not a usable node. The containerd LEASE venue, the Docker-compatible socket (issue #1) and the §5 PVC / snapshot legs are explicitly not claimed.
-        volume:
-            - name: lease-state
-              type: volume
-            - name: lease-inputs
-              type: volume
         plan:
             - check: absence — k3s is not serving, no kubeconfig exists, the readiness hook cannot pass, and the lease refuses the freshly generated key
               id: k3s-cluster-absent-before-perform
