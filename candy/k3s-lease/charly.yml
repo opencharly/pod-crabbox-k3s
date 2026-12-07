@@ -51,8 +51,9 @@ k3s-lease:
         # The lease SSH port is the base image's own contract. An OCI base does not
         # carry its candy chain's ports across the boundary, so the published number
         # is restated here (one number, taken from the base image's label).
-        port:
-            - 2222
+        provide:
+            endpoint:
+                port-2222: {port: 2222}
         distro:
             arch:
                 package:
@@ -373,14 +374,14 @@ k3s-lease:
               id: k3s-checksum
               exit_status: 0
               command: |
-                  expected="$(awk '$2 == "k3s" { print $1 }' /usr/share/k3s/sha256sum.txt)"
-                  actual="$(sha256sum /usr/local/bin/k3s | awk '{ print $1 }')"
-                  test -n "${expected}" && test "${expected}" = "${actual}"
+                expected="$(awk '$2 == "k3s" { print $1 }' /usr/share/k3s/sha256sum.txt)"
+                actual="$(sha256sum /usr/local/bin/k3s | awk '{ print $1 }')"
+                test -n "${expected}" && test "${expected}" = "${actual}"
             - check: the binary reports a pinned k3s version
               id: k3s-version
               exit_status: 0
               stdout:
-                  - contains: "k3s version v1."
+                - contains: "k3s version v1."
               command: /usr/local/bin/k3s --version
             - check: kubectl dispatches through the k3s multi-call binary via a symlink
               id: k3s-kubectl-symlink
@@ -398,12 +399,12 @@ k3s-lease:
               id: k3s-container-runtime-endpoint
               exit_status: 0
               command: >-
-                  grep -qx 'container-runtime-endpoint: unix:///run/containerd/containerd.sock' /etc/rancher/k3s/config.yaml
+                grep -qx 'container-runtime-endpoint: unix:///run/containerd/containerd.sock' /etc/rancher/k3s/config.yaml
             - check: the k3s config sets the world-readable kubeconfig mode
               id: k3s-write-kubeconfig-mode
               exit_status: 0
               command: >-
-                  grep -qx 'write-kubeconfig-mode: "0644"' /etc/rancher/k3s/config.yaml
+                grep -qx 'write-kubeconfig-mode: "0644"' /etc/rancher/k3s/config.yaml
             - check: the k3s config names the provider's stable node address as a TLS SAN
               id: k3s-tls-san
               exit_status: 0
@@ -412,7 +413,7 @@ k3s-lease:
               id: k3s-node-ip
               exit_status: 0
               command: >-
-                  grep -qx 'node-ip: 172.31.255.1' /etc/rancher/k3s/config.yaml.d/10-crabbox.yaml
+                grep -qx 'node-ip: 172.31.255.1' /etc/rancher/k3s/config.yaml.d/10-crabbox.yaml
             - check: the drop-in enables the KubeletInUserNamespace gate for rootless
               id: k3s-kubelet-user-namespace
               exit_status: 0
@@ -441,14 +442,12 @@ k3s-lease:
               id: k3s-dummy-script-body
               exit_status: 0
               command: >-
-                  grep -q 'ip link add k3s0 type dummy' /usr/local/libexec/crabbox/k3s-dummy.sh &&
-                  grep -q 'ip addr replace 172.31.255.1/32 dev k3s0' /usr/local/libexec/crabbox/k3s-dummy.sh
+                grep -q 'ip link add k3s0 type dummy' /usr/local/libexec/crabbox/k3s-dummy.sh && grep -q 'ip addr replace 172.31.255.1/32 dev k3s0' /usr/local/libexec/crabbox/k3s-dummy.sh
             - check: k3s-dummy.service exists and runs the link script
               id: k3s-dummy-unit-body
               exit_status: 0
               command: >-
-                  test -f /etc/systemd/system/k3s-dummy.service &&
-                  grep -qx 'ExecStart=/usr/local/libexec/crabbox/k3s-dummy.sh' /etc/systemd/system/k3s-dummy.service
+                test -f /etc/systemd/system/k3s-dummy.service && grep -qx 'ExecStart=/usr/local/libexec/crabbox/k3s-dummy.sh' /etc/systemd/system/k3s-dummy.service
             - check: k3s-dummy.service is enabled at boot
               id: k3s-dummy-enabled
               exit_status: 0
@@ -477,55 +476,52 @@ k3s-lease:
               id: k3s-ready-hook-installed
               exit_status: 0
               command: >-
-                  test -x /usr/local/libexec/crabbox/ready &&
-                  grep -q 'get nodes' /usr/local/libexec/crabbox/ready &&
-                  grep -q 'kubectl --kubeconfig "${kubeconfig}" exec' /usr/local/libexec/crabbox/ready
+                test -x /usr/local/libexec/crabbox/ready && grep -q 'get nodes' /usr/local/libexec/crabbox/ready && grep -q 'kubectl --kubeconfig "${kubeconfig}" exec' /usr/local/libexec/crabbox/ready
             - check: conntrack-tools is installed for kube-proxy connection tracking
               id: k3s-conntrack
               package:
-                  package: conntrack-tools
-                  installed: true
+                package: conntrack-tools
+                installed: true
             - check: socat is installed for the k3s apiserver tunnel proxy
               id: k3s-socat
               package:
-                  package: socat
-                  installed: true
+                package: socat
+                installed: true
             - check: ethtool is installed
               id: k3s-ethtool
               package:
-                  package: ethtool
-                  installed: true
+                package: ethtool
+                installed: true
             - check: fuse-overlayfs is installed
               id: k3s-fuse-overlayfs
               package:
-                  package: fuse-overlayfs
-                  installed: true
+                package: fuse-overlayfs
+                installed: true
             - check: sqlite is installed for the k3s datastore
               id: k3s-sqlite
               package:
-                  package: sqlite
-                  installed: true
+                package: sqlite
+                installed: true
             - check: procps-ng is installed
               id: k3s-procps-ng
               package:
-                  package: procps-ng
-                  installed: true
+                package: procps-ng
+                installed: true
             - check: kmod is installed
               id: k3s-kmod
               package:
-                  package: kmod
-                  installed: true
+                package: kmod
+                installed: true
             - check: iputils is installed
               id: k3s-iputils
               package:
-                  package: iputils
-                  installed: true
+                package: iputils
+                installed: true
             - check: iptables-nft and iproute2 are available to k3s
               id: k3s-iptables-iproute
               exit_status: 0
               command: >-
-                  command -v iptables-nft &&
-                  command -v ip
+                command -v iptables-nft && command -v ip
             # ------------------------------------------------------------------
             # The inherited lease contract, probed at THIS image's boundary.
             # ------------------------------------------------------------------
@@ -537,20 +533,17 @@ k3s-lease:
               id: k3s-lease-binaries
               exit_status: 0
               command: >-
-                  test -x /usr/sbin/sshd &&
-                  test -x /usr/local/libexec/crabbox/bootstrap.sh &&
-                  test -x /usr/local/libexec/crabbox/ready
+                test -x /usr/sbin/sshd && test -x /usr/local/libexec/crabbox/bootstrap.sh && test -x /usr/local/libexec/crabbox/ready
             - check: the inherited lease login user is crabbox at uid 1000
               id: k3s-lease-user
               exit_status: 0
               command: >-
-                  test "$(getent passwd 1000 | cut -d: -f1)" = crabbox
+                test "$(getent passwd 1000 | cut -d: -f1)" = crabbox
             - check: the inherited SSH drop-in names port 2222 and sshd parses it
               id: k3s-lease-sshd
               exit_status: 0
               command: >-
-                  grep -qx 'Port 2222' /etc/ssh/sshd_config.d/99-crabbox.conf &&
-                  /usr/sbin/sshd -t
+                grep -qx 'Port 2222' /etc/ssh/sshd_config.d/99-crabbox.conf && /usr/sbin/sshd -t
             - check: the inherited inner containerd unit is enabled at boot
               id: k3s-inner-containerd-enabled
               exit_status: 0
